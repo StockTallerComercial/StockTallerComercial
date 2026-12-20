@@ -1,0 +1,38 @@
+STOCKTALLER COMERCIAL — ENTREGA ACTUALIZADA
+
+ARCHIVOS
+- index.html: aplicación web.
+- MIGRACION_SUPABASE_COMERCIAL.sql: permisos y funciones para trabajadores con PIN.
+
+IMPORTANTE
+La migración SQL es necesaria para activar el módulo de trabajadores. No se ha ejecutado en tu base de datos.
+Ejecuta este SQL ÚNICAMENTE en el proyecto Supabase COMERCIAL:
+https://supabase.com/dashboard/project/llkcfeltuhjqplqymjlt/sql
+No lo ejecutes en CERMOTEC.
+
+CAMBIOS INCLUIDOS EN index.html
+- Referencia SKU automática STC-XXXXXXXX basada en el ID real de Supabase.
+- Eliminado el campo Unidad del formulario (la columna antigua se conserva con valor ud por compatibilidad).
+- QR con formato STOCKTALLER|CODIGO_TALLER|ID_ARTICULO.
+- Al escanear un QR de otro taller, se bloquea y muestra aviso.
+- Movimientos de administrador identificados correctamente como actor_type=admin.
+- Cierre de sesión local y limpieza de los datos visibles antes de permitir otro correo.
+- Gestión de trabajadores: alta, edición, activación/desactivación y cambio de PIN.
+- Acceso de trabajador con código de taller + nombre + PIN.
+- Pantalla simplificada de trabajador para registrar entradas y salidas.
+- Sesiones de trabajador con token, caducidad de 12 horas y bloqueo de intentos fallidos.
+
+ORDEN DE INSTALACIÓN
+1. Haz una copia de seguridad del proyecto COMERCIAL.
+2. En Supabase COMERCIAL, abre SQL Editor y ejecuta MIGRACION_SUPABASE_COMERCIAL.sql.
+3. En Cloudflare, sustituye el index.html publicado por el de este paquete.
+4. Abre la web, cierra sesión y prueba el acceso con cada correo.
+5. En Mi taller, copia el código de empresa. Crea un trabajador desde la pestaña Trabajadores.
+6. Comprueba el acceso de trabajador con ese código, su nombre y PIN.
+
+LIMITACIONES / VERIFICACIÓN
+- El SQL se entrega para revisión y ejecución por tu parte; no he modificado tu base de datos.
+- No se ha desplegado automáticamente nada en Cloudflare.
+- La primera prueba de acceso de trabajador debe hacerse después de ejecutar la migración.
+- Los QR antiguos con URL ?item= siguen abriendo artículos del taller actual si el ID coincide, pero las nuevas etiquetas usan el formato con código de empresa.
+- No incluye pagos Stripe ni facturación; siguen pendientes para una fase posterior.
