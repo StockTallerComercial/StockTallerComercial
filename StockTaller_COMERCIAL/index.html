@@ -77,6 +77,15 @@ label{font-size:12px;letter-spacing:.25px;color:#526779}
 @media(hover:none){button:hover,.item:hover,.stat:hover{transform:none;box-shadow:initial}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
+
+#workerApp .worker-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#workerApp .worker-top h2{margin:0 0 4px}
+.worker-view{display:none}.worker-view.active{display:block}
+#workerNav{margin-top:-78px}
+.worker-readonly-item{cursor:pointer}
+.worker-readonly-item .itemmain small{display:block}
+@media(max-width:600px){#workerApp .worker-top{align-items:center}.worker-top button{width:auto!important}#workerNav{position:fixed;bottom:0;left:0;right:0;margin:0;border-radius:0;max-width:none}}
+
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid,.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.sectionhead{align-items:flex-start;flex-direction:column}.sectionhead button{width:100%}}
 @media(min-width:700px){main{padding-top:22px}.tabs{position:sticky;bottom:0;border:1px solid var(--line);border-radius:14px;max-width:1050px;margin:0 auto 15px}.modal{align-items:center}.sheet{border-radius:18px}}
 </style>
@@ -155,23 +164,45 @@ label{font-size:12px;letter-spacing:.25px;color:#526779}
 </nav>
 <div class="modal" id="modal"><div class="sheet"><div class="sheethead"><h2 id="modalTitle">Artículo</h2><button class="secondary" id="closeModal">Cerrar ✕</button></div><div id="modalBody"></div></div></div>
 <div class="toast" id="toast"></div>
-<section id="workerApp" class="hidden" style="max-width:760px;margin:18px auto;padding:0 14px 30px">
- <div class="card"><div class="sectionhead"><div><h2 id="workerCompanyTitle">Acceso de trabajador</h2><div class="muted" id="workerSignedName"></div></div><button id="workerLogoutBtn" class="danger">Salir</button></div>
- <label>Artículo</label><select id="workerItem"></select>
- <div class="row"><button id="workerCameraBtn" class="secondary">▦ Escanear QR</button><button id="workerStopCamera" class="danger hidden">Cerrar cámara</button></div>
- <div id="workerQrReader" class="scanner hidden"></div><p id="workerQrStatus" class="muted">Puedes seleccionar el artículo o escanear su etiqueta.</p>
- <label>Tipo de movimiento</label>
- <div class="move-choice">
-  <button type="button" id="workerEntryBtn" class="move-entry selected">＋ Reponer<span>Añadir unidades</span></button>
-  <button type="button" id="workerExitBtn" class="move-exit">－ Retirar<span>Descontar unidades</span></button>
- </div>
- <select id="workerMoveType" class="hidden"><option value="entry">Entrada</option><option value="exit">Salida</option></select>
- <label>Cantidad</label><input id="workerMoveQty" type="number" min="1" step="1" value="1">
- <label>Nota (opcional)</label><input id="workerMoveNote" placeholder="Observaciones">
- <button id="workerSaveMove" style="width:100%;margin-top:14px">Guardar movimiento</button>
- <div class="muted" style="margin-top:12px">El trabajador solo puede registrar movimientos. No puede administrar artículos ni ver datos de otros talleres.</div>
- </div>
+<section id="workerApp" class="hidden" style="max-width:1050px;margin:18px auto;padding:0 14px 95px">
+ <div class="card worker-top"><div><h2 id="workerCompanyTitle">Mi almacén</h2><div class="muted" id="workerSignedName"></div></div><button id="workerLogoutBtn" class="danger">Salir</button></div>
+ <section id="worker-home" class="worker-view active">
+  <div class="stats">
+   <div class="stat"><b id="workerStatTotal">0</b><span>Referencias</span></div>
+   <div class="stat"><b id="workerStatOk">0</b><span>Stock correcto</span></div>
+   <div class="stat"><b id="workerStatLow">0</b><span>Stock bajo</span></div>
+   <div class="stat"><b id="workerStatZero">0</b><span>Sin stock</span></div>
+  </div>
+  <div class="card"><div class="sectionhead"><h2>Resumen del almacén</h2><button class="secondary" id="workerHomeInventory">Ver inventario</button></div><div id="workerHomeList"></div></div>
+  <div class="card"><h2>Últimos movimientos</h2><div id="workerHomeMoves"></div></div>
+  <div class="card"><h2>Registrar movimiento</h2><button id="workerGoRegister" style="width:100%">＋ Reponer o retirar material</button></div>
+ </section>
+ <section id="worker-inventory" class="worker-view">
+  <div class="card"><h2>Inventario</h2><input id="workerSearch" placeholder="Buscar artículo o referencia…"><div id="workerInventoryList" style="margin-top:12px"></div></div>
+ </section>
+ <section id="worker-movements" class="worker-view">
+  <div class="card"><h2>Registrar movimiento</h2>
+   <label>Artículo</label><select id="workerItem"></select>
+   <div class="row"><button id="workerCameraBtn" class="secondary">▦ Escanear QR</button><button id="workerStopCamera" class="danger hidden">Cerrar cámara</button></div>
+   <div id="workerQrReader" class="scanner hidden"></div><p id="workerQrStatus" class="muted">Selecciona un artículo o escanea su etiqueta.</p>
+   <label>Tipo de movimiento</label>
+   <div class="move-choice">
+    <button type="button" id="workerEntryBtn" class="move-entry selected">＋ Reponer<span>Añadir unidades</span></button>
+    <button type="button" id="workerExitBtn" class="move-exit">－ Retirar<span>Descontar unidades</span></button>
+   </div>
+   <select id="workerMoveType" class="hidden"><option value="entry">Entrada</option><option value="exit">Salida</option></select>
+   <label>Cantidad</label><input id="workerMoveQty" type="number" min="1" step="1" value="1">
+   <label>Nota (opcional)</label><input id="workerMoveNote" placeholder="Observaciones">
+   <button id="workerSaveMove" style="width:100%;margin-top:14px">Guardar movimiento</button>
+  </div>
+  <div class="card"><h2>Historial de movimientos</h2><div id="workerHistoryList"></div></div>
+ </section>
 </section>
+<nav id="workerNav" class="tabs hidden">
+ <button class="active" data-worker-view="worker-home"><span>⌂</span>Inicio</button>
+ <button data-worker-view="worker-inventory"><span>▤</span>Inventario</button>
+ <button data-worker-view="worker-movements"><span>⇅</span>Movimientos</button>
+</nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -182,7 +213,7 @@ const SUPABASE_URL='https://llkcfeltuhjqplqymjlt.supabase.co';
 const SUPABASE_KEY='sb_publishable_l_i8NdI4crFpP7z90hZdhw_VDf8mChR';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
-let session=null, company=null, membership=null, items=[], moves=[], scanner=null, currentFilter='all', editingId=null, workerSession=null, workerScanner=null, booting=false, activeUserId=null;
+let session=null, company=null, membership=null, items=[], moves=[], scanner=null, currentFilter='all', editingId=null, workerSession=null, workerScanner=null, workerMoves=[], booting=false, activeUserId=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function msg(s,error=true){$('authMsg').textContent=s;$('authMsg').className=error?'error':'muted'}
 function toast(s){const t=$('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
@@ -241,6 +272,18 @@ document.addEventListener('click',async e=>{
  const edit=e.target.closest('[data-worker-edit]');if(edit){const {data,error}=await db.from('workers').select('id,display_name,active').eq('id',edit.dataset.workerEdit).eq('company_id',company.id).single();if(error)return alert(error.message);workerForm(data);return}
  const toggle=e.target.closest('[data-worker-toggle]');if(toggle){const {data,error}=await db.from('workers').select('id,display_name').eq('id',toggle.dataset.workerToggle).eq('company_id',company.id).single();if(error)return alert(error.message);const {error:se}=await db.rpc('admin_save_worker',{p_company_id:company.id,p_worker_id:data.id,p_display_name:data.display_name,p_pin:null,p_active:toggle.dataset.active!=='1'});if(se)return alert(se.message);await loadWorkers();toast('Estado actualizado')}
 });
+function workerState(x){const q=Number(x.stock_quantity)||0,m=Number(x.min_stock)||0;return q<=0?'zero':q<=m?'low':'ok'}
+function showWorkerView(v){document.querySelectorAll('.worker-view').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('#workerNav button').forEach(x=>x.classList.toggle('active',x.dataset.workerView===v));if(v==='worker-inventory')renderWorkerInventory()}
+document.querySelectorAll('#workerNav button').forEach(b=>b.onclick=()=>showWorkerView(b.dataset.workerView));
+$('workerHomeInventory').onclick=()=>showWorkerView('worker-inventory');
+$('workerGoRegister').onclick=()=>showWorkerView('worker-movements');
+$('workerSearch').oninput=renderWorkerInventory;
+function workerItemHTML(x){const st=workerState(x);return `<div class="item worker-readonly-item" data-worker-select="${x.id}"><div class="itemmain"><b>${esc(x.name)}</b><small>${esc(x.sku||'Sin referencia')} · ${esc(x.category||'Sin categoría')}</small><span class="pill ${st}">${st==='ok'?'Stock correcto':st==='low'?'Stock bajo':'Sin stock'}</span></div><div class="qty"><strong class="${st==='ok'?'ok':'low'}">${Number(x.stock_quantity)||0}</strong><div class="muted">mín. ${Number(x.min_stock)||0}</div></div></div>`}
+function workerMoveHTML(m){const out=m.movement_type==='exit'||Number(m.quantity_delta)<0;return `<div class="item"><div class="itemmain"><b>${esc(m.item_name||'Artículo')}</b><small>${new Date(m.created_at).toLocaleString('es-ES')} · ${esc(m.worker_name||'Trabajador')} · ${esc(m.note||'Sin nota')}</small></div><span class="pill ${out?'low':'ok'}">${out?'−':'+'}${Math.abs(Number(m.quantity_delta)||0)}</span></div>`}
+function renderWorkerInventory(){const q=$('workerSearch').value.toLowerCase();const arr=items.filter(x=>(x.name+' '+(x.sku||'')+' '+(x.category||'')).toLowerCase().includes(q));$('workerInventoryList').innerHTML=arr.length?arr.map(workerItemHTML).join(''):'<div class="empty">No hay artículos que coincidan.</div>'}
+function renderWorkerHome(){const counts={all:items.length,ok:0,low:0,zero:0};items.forEach(x=>counts[workerState(x)]++);$('workerStatTotal').textContent=counts.all;$('workerStatOk').textContent=counts.ok;$('workerStatLow').textContent=counts.low;$('workerStatZero').textContent=counts.zero;const attention=items.filter(x=>workerState(x)!=='ok');$('workerHomeList').innerHTML=attention.length?attention.slice(0,8).map(workerItemHTML).join(''):'<div class="empty">Todo el stock está en niveles correctos.</div>';$('workerHomeMoves').innerHTML=workerMoves.slice(0,5).map(workerMoveHTML).join('')||'<div class="empty">Todavía no hay movimientos.</div>'}
+async function loadWorkerData(){const [ir,mr]=await Promise.all([db.rpc('worker_list_items',{p_company_id:workerSession.company_id,p_token:workerSession.token}),db.rpc('worker_list_movements',{p_company_id:workerSession.company_id,p_token:workerSession.token})]);if(ir.error)throw ir.error;if(mr.error)throw mr.error;items=ir.data||[];workerMoves=mr.data||[];$('workerItem').innerHTML=items.map(x=>`<option value="${x.id}">${esc(x.name)} · ${esc(x.sku||'')} (stock: ${x.stock_quantity})</option>`).join('');$('workerSaveMove').disabled=!items.length;$('workerQrStatus').textContent=items.length?'Selecciona un artículo o escanea su QR.':'Este taller todavía no tiene artículos activos.';renderWorkerHome();renderWorkerInventory();$('workerHistoryList').innerHTML=workerMoves.map(workerMoveHTML).join('')||'<div class="empty">No hay movimientos registrados.</div>'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-worker-select]');if(!b)return;const x=items.find(i=>i.id===b.dataset.workerSelect);if(!x)return;$('workerItem').value=x.id;showWorkerView('worker-movements');$('workerQrStatus').textContent='Artículo seleccionado: '+x.name+'. Ahora elige Reponer o Retirar.'});
 async function workerLogin(){
  const code=$('workerCompanyCode').value.trim().toUpperCase(),name=$('workerNameLogin').value.trim(),pin=$('workerPinLogin').value.trim();
  if(!code||!name||!/^\d{4,8}$/.test(pin))return msg('Introduce el código del taller, el nombre y un PIN de 4 a 8 cifras.');
@@ -248,12 +291,11 @@ async function workerLogin(){
  const {data,error}=await db.rpc('worker_login',{p_company_code:code,p_display_name:name,p_pin:pin});
  $('workerLoginBtn').disabled=false;
  if(error||!data?.token)return msg(error?.message||'No se ha podido validar el acceso.');
- workerSession=data;try{localStorage.setItem('stc_worker_session_v1',JSON.stringify(data));localStorage.setItem('stc_worker_company_code_v1',code)}catch(e){}const {data:rows,error:le}=await db.rpc('worker_list_items',{p_company_id:data.company_id,p_token:data.token});
- if(le){await db.rpc('worker_logout',{p_company_id:data.company_id,p_token:data.token});workerSession=null;return msg(le.message)}
- items=rows||[];$('auth').classList.add('hidden');$('app').classList.add('hidden');$('nav').classList.add('hidden');$('workerApp').classList.remove('hidden');
+ workerSession=data;try{localStorage.setItem('stc_worker_session_v1',JSON.stringify(data));localStorage.setItem('stc_worker_company_code_v1',code)}catch(e){}
+ try{await loadWorkerData()}catch(le){await db.rpc('worker_logout',{p_company_id:data.company_id,p_token:data.token});workerSession=null;return msg(le.message)}
+ $('auth').classList.add('hidden');$('app').classList.add('hidden');$('nav').classList.add('hidden');$('workerApp').classList.remove('hidden');$('workerNav').classList.remove('hidden');
  $('workerCompanyTitle').textContent=data.company_name;$('workerSignedName').textContent='Sesión de '+data.worker_name;
- $('workerItem').innerHTML=items.map(x=>`<option value="${x.id}">${esc(x.name)} · ${esc(x.sku||'')} (stock: ${x.stock_quantity})</option>`).join('');
- $('workerSaveMove').disabled=!items.length;$('workerQrStatus').textContent=items.length?'Selecciona un artículo o escanea su QR.':'Este taller todavía no tiene artículos activos.';selectWorkerDeepLink();
+ setWorkerMoveType('entry');selectWorkerDeepLink();showWorkerView(new URLSearchParams(location.search).has('item')?'worker-movements':'worker-home');
  $('headerSub').textContent='Acceso de trabajador · '+data.company_name;
 }
 function setWorkerMoveType(type){$('workerMoveType').value=type;$('workerEntryBtn').classList.toggle('selected',type==='entry');$('workerExitBtn').classList.toggle('selected',type==='exit')}
@@ -262,15 +304,15 @@ $('workerExitBtn').onclick=()=>setWorkerMoveType('exit');
 $('workerLoginBtn').onclick=workerLogin;
 async function workerLogout(){if(workerScanner){try{await workerScanner.stop();await workerScanner.clear()}catch(e){}workerScanner=null}
  if(workerSession)await db.rpc('worker_logout',{p_company_id:workerSession.company_id,p_token:workerSession.token});
- workerSession=null;try{localStorage.removeItem('stc_worker_session_v1')}catch(e){}items=[];$('workerApp').classList.add('hidden');$('auth').classList.remove('hidden');$('workerPinLogin').value='';$('workerNameLogin').value='';$('workerCompanyCode').value='';$('headerSub').textContent='Control de almacén para tu taller';showAuth('chooser')}
+ workerSession=null;workerMoves=[];try{localStorage.removeItem('stc_worker_session_v1')}catch(e){}items=[];$('workerNav').classList.add('hidden');$('workerApp').classList.add('hidden');$('auth').classList.remove('hidden');$('workerPinLogin').value='';$('workerNameLogin').value='';$('workerCompanyCode').value='';$('headerSub').textContent='Control de almacén para tu taller';showAuth('chooser')}
 $('workerLogoutBtn').onclick=workerLogout;
-$('workerSaveMove').onclick=async()=>{if(!workerSession)return;const itemId=$('workerItem').value,type=$('workerMoveType').value,qty=Number($('workerMoveQty').value);if(!itemId||!Number.isInteger(qty)||qty<1)return toast('Selecciona artículo y cantidad válida.');const {error}=await db.rpc('worker_record_movement',{p_company_id:workerSession.company_id,p_token:workerSession.token,p_item_id:itemId,p_movement_type:type,p_quantity:qty,p_note:$('workerMoveNote').value.trim()||null});if(error)return alert('No se pudo guardar el movimiento: '+error.message);const {data:rows}=await db.rpc('worker_list_items',{p_company_id:workerSession.company_id,p_token:workerSession.token});items=rows||[];$('workerItem').innerHTML=items.map(x=>`<option value="${x.id}">${esc(x.name)} · ${esc(x.sku||'')} (stock: ${x.stock_quantity})</option>`).join('');$('workerMoveQty').value='1';$('workerMoveNote').value='';toast('Movimiento registrado')};
+$('workerSaveMove').onclick=async()=>{if(!workerSession)return;const itemId=$('workerItem').value,type=$('workerMoveType').value,qty=Number($('workerMoveQty').value);if(!itemId||!Number.isInteger(qty)||qty<1)return toast('Selecciona artículo y cantidad válida.');const {error}=await db.rpc('worker_record_movement',{p_company_id:workerSession.company_id,p_token:workerSession.token,p_item_id:itemId,p_movement_type:type,p_quantity:qty,p_note:$('workerMoveNote').value.trim()||null});if(error)return alert('No se pudo guardar el movimiento: '+error.message);try{await loadWorkerData()}catch(e){return alert('El movimiento se guardó, pero no se pudo actualizar la pantalla: '+e.message)}$('workerMoveQty').value='1';$('workerMoveNote').value='';toast('Movimiento registrado')};
 async function startWorkerScanner(){if(!window.Html5Qrcode)return toast('No se ha podido cargar el lector QR.');$('workerQrReader').classList.remove('hidden');$('workerCameraBtn').classList.add('hidden');$('workerStopCamera').classList.remove('hidden');workerScanner=new Html5Qrcode('workerQrReader');try{await workerScanner.start({facingMode:'environment'},{fps:10,qrbox:{width:230,height:230}},async decoded=>{let itemId='';if(decoded.startsWith('STOCKTALLER|')){const p=decoded.split('|');if(p[1]!==workerSession.company_code){$('workerQrStatus').textContent='Este QR pertenece a otro taller. Operación bloqueada.';return}itemId=p[2]}else{try{itemId=new URL(decoded).searchParams.get('item')||''}catch(e){}}if(itemId){const found=items.find(i=>i.id===itemId);if(found){$('workerItem').value=found.id;$('workerQrStatus').textContent='Artículo reconocido: '+found.name;await stopWorkerScanner()}else $('workerQrStatus').textContent='El artículo no existe en este taller.'}else $('workerQrStatus').textContent='QR antiguo o no válido. Usa una etiqueta de este taller.'})}catch(e){await stopWorkerScanner();$('workerQrStatus').textContent='No se pudo abrir la cámara. Comprueba los permisos.'}}
 async function stopWorkerScanner(){if(workerScanner){try{await workerScanner.stop();await workerScanner.clear()}catch(e){}workerScanner=null}$('workerQrReader').classList.add('hidden');$('workerCameraBtn').classList.remove('hidden');$('workerStopCamera').classList.add('hidden')}
 $('workerCameraBtn').onclick=startWorkerScanner;$('workerStopCamera').onclick=stopWorkerScanner;
 
 function selectWorkerDeepLink(){const id=new URLSearchParams(location.search).get('item');if(!id)return;const x=items.find(i=>i.id===id);if(x){$('workerItem').value=x.id;$('workerQrStatus').textContent='Artículo seleccionado desde el QR: '+x.name+'. Ahora elige Retirar o Reponer y la cantidad.'}else $('workerQrStatus').textContent='El artículo del QR no pertenece a este taller o no está disponible.'}
-async function restoreWorkerSession(){let saved=null;try{saved=JSON.parse(localStorage.getItem('stc_worker_session_v1')||'null');$('workerCompanyCode').value=localStorage.getItem('stc_worker_company_code_v1')||''}catch(e){}if(!saved||!saved.token||!saved.company_id)return false;const {data:rows,error}=await db.rpc('worker_list_items',{p_company_id:saved.company_id,p_token:saved.token});if(error||!Array.isArray(rows)){try{localStorage.removeItem('stc_worker_session_v1')}catch(e){}return false}workerSession=saved;items=rows;$('auth').classList.add('hidden');$('app').classList.add('hidden');$('nav').classList.add('hidden');$('workerApp').classList.remove('hidden');$('workerCompanyTitle').textContent=saved.company_name;$('workerSignedName').textContent='Sesión de '+saved.worker_name;$('workerItem').innerHTML=items.map(x=>`<option value="${x.id}">${esc(x.name)} · ${esc(x.sku||'')} (stock: ${x.stock_quantity})</option>`).join('');$('workerSaveMove').disabled=!items.length;$('headerSub').textContent='Acceso de trabajador · '+saved.company_name;selectWorkerDeepLink();return true}
+async function restoreWorkerSession(){let saved=null;try{saved=JSON.parse(localStorage.getItem('stc_worker_session_v1')||'null');$('workerCompanyCode').value=localStorage.getItem('stc_worker_company_code_v1')||''}catch(e){}if(!saved||!saved.token||!saved.company_id)return false;workerSession=saved;try{await loadWorkerData()}catch(e){try{localStorage.removeItem('stc_worker_session_v1')}catch(e){}workerSession=null;return false}$('auth').classList.add('hidden');$('app').classList.add('hidden');$('nav').classList.add('hidden');$('workerApp').classList.remove('hidden');$('workerNav').classList.remove('hidden');$('workerCompanyTitle').textContent=saved.company_name;$('workerSignedName').textContent='Sesión de '+saved.worker_name;$('headerSub').textContent='Acceso de trabajador · '+saved.company_name;setWorkerMoveType('entry');selectWorkerDeepLink();showWorkerView(new URLSearchParams(location.search).has('item')?'worker-movements':'worker-home');return true}
 async function handleDeepLink(){const id=new URLSearchParams(location.search).get('item');if(id){const x=items.find(i=>i.id===id);if(x){showView('moves');$('moveItem').value=x.id;$('qrStatus').textContent='Artículo abierto desde su etiqueta QR: '+x.name}else toast('El artículo no pertenece a este taller o ya no está disponible.')}}
 async function init(){db.auth.onAuthStateChange((event,s)=>{setTimeout(()=>{if(event==='SIGNED_OUT'||!s)resetAdminView();else if(event==='SIGNED_IN'||event==='TOKEN_REFRESHED')boot(s)},0)});if(await restoreWorkerSession())return;const {data:{session:s}}=await db.auth.getSession();if(s)await boot(s);else{let savedCode='';try{savedCode=localStorage.getItem('stc_worker_company_code_v1')||''}catch(e){}$('workerCompanyCode').value=savedCode;showAuth(new URLSearchParams(location.search).has('item')?'worker':'chooser');$('headerSub').textContent='Control de almacén para tu taller'}}
 $('authMsg').textContent='';init();
