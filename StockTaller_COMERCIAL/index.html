@@ -161,7 +161,7 @@ label{font-size:12px;letter-spacing:.25px;color:#526779}
  </section>
  <section id="history" class="view"><div class="card"><div class="sectionhead"><h2>Historial de movimientos</h2></div><div id="historyList"></div></div></section>
  <section id="workers" class="view"><div class="card"><div class="sectionhead"><h2>Trabajadores</h2><button id="addWorkerBtn">＋ Añadir trabajador</button></div><p class="muted">Crea accesos individuales con nombre y PIN. Puedes cambiar el PIN, activar o desactivar cada acceso.</p><div id="workersList"></div></div></section>
- <section id="company" class="view"><div class="card"><h2>Mi taller</h2><p><b id="companyLabel"></b></p><p class="muted">Código de empresa: <b id="companyCode"></b></p><p class="muted">Los artículos y movimientos se filtran siempre por la empresa de tu sesión.</p><button id="logoutBtn" class="danger">Cerrar sesión</button></div></section>
+ <section id="company" class="view"><div class="card"><h2>Mi taller</h2><p><b id="companyLabel"></b></p><p class="muted">Código de empresa: <b id="companyCode"></b></p><p class="muted">Los artículos y movimientos se filtran siempre por la empresa de tu sesión.</p></div><div class="card" id="subscriptionPanel"><h2>Mi suscripción</h2><div id="subscriptionDetails" class="muted">Cargando información de suscripción…</div><p class="muted" style="margin-top:12px">Precio previsto: <b>5 €/mes por taller</b>.</p><p class="muted">La contratación y la cancelación online se habilitarán cuando conectemos el sistema de pago. No se realizará ningún cobro mientras tanto.</p></div><div class="card"><button id="logoutBtn" class="danger">Cerrar sesión</button></div></section>
 </div>
 </main>
 <div id="trialStatus" class="trial-status hidden"></div>
@@ -237,6 +237,22 @@ async function loadSubscription(){
  if(error)throw error;
  subscription=data||null;
  renderTrialStatus();
+ renderSubscriptionPanel();
+}
+function renderSubscriptionPanel(){
+ const el=$('subscriptionDetails');
+ if(!el)return;
+ if(!subscription){el.textContent='No hay información de suscripción disponible.';return}
+ const labels={trialing:'Prueba gratuita',active:'Activa',past_due:'Pago pendiente',canceled:'Cancelada',incomplete:'Pendiente de configuración',unpaid:'Pago pendiente'};
+ const status=labels[subscription.status]||subscription.status||'Sin estado';
+ let html='<p><b>Estado:</b> '+esc(status)+'</p>';
+ if(subscription.status==='trialing'&&subscription.trial_ends_at){
+  const end=new Date(subscription.trial_ends_at),remaining=end.getTime()-Date.now(),days=Math.max(0,Math.ceil(remaining/86400000));
+  html+='<p><b>Fin de la prueba:</b> '+end.toLocaleString('es-ES',{dateStyle:'long',timeStyle:'short'})+'</p>';
+  html+='<p><b>Tiempo restante:</b> '+(remaining<=0?'Prueba finalizada':days+' '+(days===1?'día':'días'))+'</p>';
+ }
+ if(subscription.current_period_ends_at){const end=new Date(subscription.current_period_ends_at);html+='<p><b>Fin del periodo actual:</b> '+end.toLocaleDateString('es-ES')+'</p>'}
+ el.innerHTML=html;
 }
 function renderTrialStatus(){
  const bar=$('trialStatus'),warning=$('trialWarning');
