@@ -15,6 +15,14 @@ h2{font-size:17px;margin:0 0 12px}.muted,.note{font-size:12px;color:var(--muted)
 .tabs{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:3px;background:#fff;border-top:1px solid var(--line);padding:7px max(5px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom));z-index:10}.tabs button{flex:1;max-width:190px;background:transparent;color:var(--muted);font-size:11px;padding:8px 4px;min-height:48px}.tabs button.active{background:#eaf0f5;color:var(--navy)}.tabs span{display:block;font-size:19px}
 .view{display:none}.view.active{display:block}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1;min-width:0}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.sectionhead h2{margin:0}
 .item{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.itemmain{flex:1;min-width:0}.itemmain b{display:block}.itemmain small{color:var(--muted)}.qty{text-align:right;min-width:60px}.qty strong{font-size:20px}.low{color:var(--red)}.ok{color:var(--green)}.pill{display:inline-block;font-size:11px;padding:4px 8px;border-radius:99px;background:#edf2f5;color:#465966}.pill.low{background:#fff0ef}.pill.ok{background:#e8f6ef}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.actions button{font-size:12px;padding:7px 9px;min-height:34px}.empty{text-align:center;padding:25px 10px;color:var(--muted)}.modal{position:fixed;inset:0;background:#0008;z-index:30;display:none;align-items:flex-end;justify-content:center}.modal.open{display:flex}.sheet{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:19px 19px 0 0;padding:17px 15px calc(22px + env(safe-area-inset-bottom))}.sheethead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.sheethead h2{margin:0}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.full{grid-column:1/-1}.qrbox{background:#fff;border-radius:12px;padding:14px;width:max-content;max-width:100%;margin:12px auto}.toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#172d42;color:white;padding:11px 15px;border-radius:10px;z-index:50;display:none;max-width:92%;text-align:center}.auth{max-width:480px;margin:28px auto}.auth .card{padding:20px}.auth h2{text-align:center}.error{color:var(--red);font-size:13px}.scanner{width:100%;max-width:430px;margin:10px auto}
+.move-choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 12px}
+.move-choice button{min-height:62px;font-size:16px;border:2px solid transparent;transition:transform .15s,background .15s,box-shadow .15s}
+.move-choice button:active{transform:scale(.97)}
+.move-choice .move-entry{background:#e8f6ef;color:#126b48;border-color:#c5ead6}
+.move-choice .move-exit{background:#fff0ef;color:#a52a22;border-color:#f3d0cc}
+.move-choice .move-entry.selected{background:#147d54;color:#fff;box-shadow:0 4px 12px #147d5433}
+.move-choice .move-exit.selected{background:#b42318;color:#fff;box-shadow:0 4px 12px #b4231833}
+.move-choice button span{display:block;font-size:11px;font-weight:500;opacity:.9;margin-top:3px}
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid,.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.sectionhead{align-items:flex-start;flex-direction:column}.sectionhead button{width:100%}}
 @media(min-width:700px){main{padding-top:22px}.tabs{position:sticky;bottom:0;border:1px solid var(--line);border-radius:14px;max-width:1050px;margin:0 auto 15px}.modal{align-items:center}.sheet{border-radius:18px}}
 </style>
@@ -98,7 +106,13 @@ h2{font-size:17px;margin:0 0 12px}.muted,.note{font-size:12px;color:var(--muted)
  <label>Artículo</label><select id="workerItem"></select>
  <div class="row"><button id="workerCameraBtn" class="secondary">▦ Escanear QR</button><button id="workerStopCamera" class="danger hidden">Cerrar cámara</button></div>
  <div id="workerQrReader" class="scanner hidden"></div><p id="workerQrStatus" class="muted">Puedes seleccionar el artículo o escanear su etiqueta.</p>
- <div class="grid"><div><label>Movimiento</label><select id="workerMoveType"><option value="entry">Entrada</option><option value="exit">Salida</option></select></div><div><label>Cantidad</label><input id="workerMoveQty" type="number" min="1" step="1" value="1"></div></div>
+ <label>Tipo de movimiento</label>
+ <div class="move-choice">
+  <button type="button" id="workerEntryBtn" class="move-entry selected">＋ Reponer<span>Añadir unidades</span></button>
+  <button type="button" id="workerExitBtn" class="move-exit">－ Retirar<span>Descontar unidades</span></button>
+ </div>
+ <select id="workerMoveType" class="hidden"><option value="entry">Entrada</option><option value="exit">Salida</option></select>
+ <label>Cantidad</label><input id="workerMoveQty" type="number" min="1" step="1" value="1">
  <label>Nota (opcional)</label><input id="workerMoveNote" placeholder="Observaciones">
  <button id="workerSaveMove" style="width:100%;margin-top:14px">Guardar movimiento</button>
  <div class="muted" style="margin-top:12px">El trabajador solo puede registrar movimientos. No puede administrar artículos ni ver datos de otros talleres.</div>
@@ -188,6 +202,9 @@ async function workerLogin(){
  $('workerSaveMove').disabled=!items.length;$('workerQrStatus').textContent=items.length?'Selecciona un artículo o escanea su QR.':'Este taller todavía no tiene artículos activos.';selectWorkerDeepLink();
  $('headerSub').textContent='Acceso de trabajador · '+data.company_name;
 }
+function setWorkerMoveType(type){$('workerMoveType').value=type;$('workerEntryBtn').classList.toggle('selected',type==='entry');$('workerExitBtn').classList.toggle('selected',type==='exit')}
+$('workerEntryBtn').onclick=()=>setWorkerMoveType('entry');
+$('workerExitBtn').onclick=()=>setWorkerMoveType('exit');
 $('workerLoginBtn').onclick=workerLogin;
 async function workerLogout(){if(workerScanner){try{await workerScanner.stop();await workerScanner.clear()}catch(e){}workerScanner=null}
  if(workerSession)await db.rpc('worker_logout',{p_company_id:workerSession.company_id,p_token:workerSession.token});
