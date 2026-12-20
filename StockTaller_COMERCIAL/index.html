@@ -23,6 +23,60 @@ h2{font-size:17px;margin:0 0 12px}.muted,.note{font-size:12px;color:var(--muted)
 .move-choice .move-entry.selected{background:#147d54;color:#fff;box-shadow:0 4px 12px #147d5433}
 .move-choice .move-exit.selected{background:#b42318;color:#fff;box-shadow:0 4px 12px #b4231833}
 .move-choice button span{display:block;font-size:11px;font-weight:500;opacity:.9;margin-top:3px}
+
+/* --- Identidad visual StockTaller --- */
+:root{--navy:#17324b;--blue:#28658a;--bg:#f1f5f8;--card:#fff;--text:#172b3b;--muted:#687b8b;--line:#dfe8ef;--red:#b42318;--green:#147d54;--amber:#956000}
+body{background:linear-gradient(180deg,#eaf1f6 0,#f5f7f9 240px);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(115deg,#142c42,#245477);box-shadow:0 5px 18px #17324b24;padding-top:19px;padding-bottom:19px}
+.brand{font-size:22px;letter-spacing:-.4px}
+.sub{font-size:12px;letter-spacing:.15px}
+main{padding-top:22px}
+.card{border:1px solid #e1e9ef;border-radius:19px;padding:18px;box-shadow:0 5px 18px #1c3b5310;transition:box-shadow .18s,transform .18s}
+h2{font-size:18px;letter-spacing:-.25px}
+button{border-radius:12px;box-shadow:0 2px 5px #102b4010;transition:transform .15s,box-shadow .15s,filter .15s}
+button:hover{filter:brightness(1.035);box-shadow:0 5px 13px #102b4020}
+button:active{transform:translateY(1px) scale(.985)}
+button.secondary{background:#edf3f7;color:#24465f;border:1px solid #dce7ee;box-shadow:none}
+button.danger{background:#fff0ef;color:#a52a22;border:1px solid #f4d8d5;box-shadow:none}
+input,select,textarea{border:1px solid #d5e0e8;border-radius:12px;background:#fff;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#4383aa;box-shadow:0 0 0 3px #4383aa20}
+label{font-size:12px;letter-spacing:.25px;color:#526779}
+.stats{gap:11px}
+.stat{background:linear-gradient(145deg,#fff,#f8fbfd);border:1px solid #e0e9ef;border-radius:16px;padding:15px;box-shadow:0 3px 10px #17324b08;transition:transform .16s,box-shadow .16s,border-color .16s}
+.stat:hover{transform:translateY(-2px);box-shadow:0 7px 16px #17324b12;border-color:#c5d7e4}
+.stat b{font-size:29px;letter-spacing:-1px;color:#173b56}
+.stat span{font-weight:650}
+.tabs{box-shadow:0 -4px 18px #17324b0b;border-color:#e3eaf0}
+.tabs button{border-radius:12px;transition:background .15s,color .15s}
+.tabs button.active{background:#e8f1f7;color:#1c5275;font-weight:800}
+.item{background:#fff;border:1px solid #e5ecf1;border-radius:14px;padding:13px;margin:9px 0;box-shadow:0 2px 8px #17324b08;transition:transform .15s,box-shadow .15s}
+.item:hover{transform:translateY(-1px);box-shadow:0 5px 13px #17324b10}
+.item:last-child{border:1px solid #e5ecf1}
+.itemmain b{font-size:14px;color:#1b3448}
+.itemmain small{display:block;margin-top:3px;line-height:1.4}
+.qty strong{font-size:23px;letter-spacing:-.5px}
+.pill{font-weight:750;letter-spacing:.15px;padding:5px 9px}
+.actions{gap:7px}
+.actions button{border-radius:9px}
+.empty{background:#f8fafc;border:1px dashed #d9e3ea;border-radius:13px}
+.auth{margin:38px auto}
+.auth .card{padding:25px}
+.auth h2{font-size:21px;margin-bottom:18px}
+#authChoice>button:first-of-type{min-height:54px;font-size:16px;background:linear-gradient(110deg,#173b56,#28658a)}
+#authChoice>button:last-of-type{min-height:48px}
+#workerApp .card{border-radius:20px;padding:20px}
+#workerCompanyTitle{font-size:19px;margin-bottom:4px}
+#workerSaveMove{min-height:52px;font-size:16px;background:linear-gradient(110deg,#173b56,#28658a)}
+.move-choice button{min-height:72px;border-radius:15px;font-size:17px}
+.move-choice button span{font-size:12px}
+#workerItem{font-weight:650}
+#workerQrStatus{padding:8px 10px;background:#f5f8fa;border-radius:10px}
+.modal{backdrop-filter:blur(4px)}
+.sheet{box-shadow:0 15px 50px #102b4030}
+.toast{box-shadow:0 8px 25px #102b4030;font-weight:650}
+@media(hover:none){button:hover,.item:hover,.stat:hover{transform:none;box-shadow:initial}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid,.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.sectionhead{align-items:flex-start;flex-direction:column}.sectionhead button{width:100%}}
 @media(min-width:700px){main{padding-top:22px}.tabs{position:sticky;bottom:0;border:1px solid var(--line);border-radius:14px;max-width:1050px;margin:0 auto 15px}.modal{align-items:center}.sheet{border-radius:18px}}
 </style>
