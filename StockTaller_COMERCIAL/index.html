@@ -87,6 +87,11 @@ label{font-size:12px;letter-spacing:.25px;color:#526779}
 
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid,.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.sectionhead{align-items:flex-start;flex-direction:column}.sectionhead button{width:100%}}
 @media(min-width:700px){main{padding-top:22px}.tabs{position:sticky;bottom:0;border:1px solid var(--line);border-radius:14px;max-width:1050px;margin:0 auto 15px}.modal{align-items:center}.sheet{border-radius:18px}}
+.trial-status{max-width:1050px;margin:0 auto 10px;padding:7px 14px;text-align:center;font-size:11px;color:#687b8b;background:#f8fafc;border-top:1px solid #e3eaf0}
+.trial-warning{display:none;margin:0 0 12px;padding:11px 13px;border:1px solid #f1d7a8;border-radius:12px;background:#fff9ed;color:#805500;font-size:13px;line-height:1.45}
+.trial-warning.visible{display:block}
+.trial-status strong{font-weight:750;color:#526779}
+@media(min-width:700px){.trial-status{border:0;border-radius:10px;margin-bottom:12px}}
 </style>
 </head>
 <body>
@@ -127,6 +132,7 @@ label{font-size:12px;letter-spacing:.25px;color:#526779}
 </section>
 <div id="app" class="hidden">
  <section id="home" class="view active">
+  <div id="trialWarning" class="trial-warning" role="status" aria-live="polite"></div>
   <div class="stats">
    <button class="stat" data-filter="all"><b id="statTotal">0</b><span>Referencias</span></button>
    <button class="stat" data-filter="ok"><b id="statOk">0</b><span>Stock correcto</span></button>
@@ -158,6 +164,7 @@ label{font-size:12px;letter-spacing:.25px;color:#526779}
  <section id="company" class="view"><div class="card"><h2>Mi taller</h2><p><b id="companyLabel"></b></p><p class="muted">Código de empresa: <b id="companyCode"></b></p><p class="muted">Los artículos y movimientos se filtran siempre por la empresa de tu sesión.</p><button id="logoutBtn" class="danger">Cerrar sesión</button></div></section>
 </div>
 </main>
+<div id="trialStatus" class="trial-status hidden"></div>
 <nav id="nav" class="tabs hidden">
  <button class="active" data-view="home"><span>⌂</span>Inicio</button><button data-view="inventory"><span>▤</span>Inventario</button><button data-view="moves"><span>⇅</span>Movimientos</button><button data-view="history"><span>◷</span>Historial</button><button data-view="workers"><span>♙</span>Trabajadores</button><button data-view="company"><span>⚙</span>Mi taller</button>
 </nav>
@@ -212,7 +219,7 @@ const SUPABASE_URL='https://llkcfeltuhjqplqymjlt.supabase.co';
 const SUPABASE_KEY='sb_publishable_l_i8NdI4crFpP7z90hZdhw_VDf8mChR';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
-let session=null, company=null, membership=null, items=[], moves=[], scanner=null, currentFilter='all', editingId=null, workerSession=null, workerScanner=null, workerMoves=[], booting=false, activeUserId=null;
+let session=null, company=null, membership=null, subscription=null, items=[], moves=[], scanner=null, currentFilter='all', editingId=null, workerSession=null, workerScanner=null, workerMoves=[], booting=false, activeUserId=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function msg(s,error=true){$('authMsg').textContent=s;$('authMsg').className=error?'error':'muted'}
 function toast(s){const t=$('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
@@ -221,10 +228,28 @@ $('chooseWorker').onclick=()=>showAuth('worker');$('chooseAdmin').onclick=()=>sh
 $('showSignup').onclick=e=>{e.preventDefault();showAuth('signup')};$('showLogin').onclick=e=>{e.preventDefault();showAuth('login')};$('workerBackLogin').onclick=e=>{e.preventDefault();showAuth('chooser')};
 $('loginBtn').onclick=async()=>{msg('');const email=$('email').value.trim(),password=$('password').value;if(!email||!password)return msg('Introduce correo y contraseña.');$('loginBtn').disabled=true;const {error}=await db.auth.signInWithPassword({email,password});$('loginBtn').disabled=false;if(error)return msg(error.message)};
 $('signupBtn').onclick=async()=>{msg('');const company_name=$('companyName').value.trim(),full_name=$('fullName').value.trim(),email=$('newEmail').value.trim(),password=$('newPassword').value;if(!company_name||!full_name||!email||password.length<8)return msg('Completa todos los campos. La contraseña debe tener al menos 8 caracteres.');$('signupBtn').disabled=true;const {data,error}=await db.auth.signUp({email,password,options:{data:{company_name,full_name}}});$('signupBtn').disabled=false;if(error)return msg(error.message);if(!data.session){msg('Cuenta creada. Revisa tu correo para confirmar la dirección y después inicia sesión.',false);showAuth('login');$('email').value=email;return}};
-function resetAdminView(){session=null;company=null;membership=null;items=[];moves=[];activeUserId=null;booting=false;$('app').classList.add('hidden');$('nav').classList.add('hidden');$('workerApp').classList.add('hidden');$('auth').classList.remove('hidden');$('headerSub').textContent='Control de almacén para tu taller';$('companyLabel').textContent='';$('companyCode').textContent='';$('itemsList').innerHTML='';$('historyList').innerHTML='';$('homeList').innerHTML='';$('recentMoves').innerHTML='';$('moveItem').innerHTML='';$('email').value='';$('password').value='';if(location.search)history.replaceState({},document.title,location.pathname);showAuth('chooser')}
+function resetAdminView(){session=null;company=null;membership=null;subscription=null;$('trialStatus').classList.add('hidden');$('trialWarning').classList.remove('visible');items=[];moves=[];activeUserId=null;booting=false;$('app').classList.add('hidden');$('nav').classList.add('hidden');$('workerApp').classList.add('hidden');$('auth').classList.remove('hidden');$('headerSub').textContent='Control de almacén para tu taller';$('companyLabel').textContent='';$('companyCode').textContent='';$('itemsList').innerHTML='';$('historyList').innerHTML='';$('homeList').innerHTML='';$('recentMoves').innerHTML='';$('moveItem').innerHTML='';$('email').value='';$('password').value='';if(location.search)history.replaceState({},document.title,location.pathname);showAuth('chooser')}
 $('logoutBtn').onclick=async()=>{await stopScanner();const {error}=await db.auth.signOut({scope:'local'});resetAdminView();if(error)msg('La sesión se ha cerrado en este dispositivo, pero Supabase devolvió: '+error.message)};
-async function boot(supplied=null){if(booting)return;let s=supplied;if(!s){const r=await db.auth.getSession();s=r.data.session}if(!s){resetAdminView();return}if(activeUserId===s.user.id&&!$('app').classList.contains('hidden'))return;booting=true;session=s;activeUserId=s.user.id;company=null;membership=null;items=[];moves=[];$('auth').classList.add('hidden');$('workerApp').classList.add('hidden');$('app').classList.remove('hidden');$('nav').classList.remove('hidden');$('headerSub').textContent='Sesión: '+(s.user.email||'');try{await loadCompany();await refreshAll();showView('home');await handleDeepLink()}catch(e){resetAdminView();msg('No se pudo cargar el taller: '+e.message);console.error(e)}finally{booting=false}}
+async function boot(supplied=null){if(booting)return;let s=supplied;if(!s){const r=await db.auth.getSession();s=r.data.session}if(!s){resetAdminView();return}if(activeUserId===s.user.id&&!$('app').classList.contains('hidden'))return;booting=true;session=s;activeUserId=s.user.id;company=null;membership=null;items=[];moves=[];$('auth').classList.add('hidden');$('workerApp').classList.add('hidden');$('app').classList.remove('hidden');$('nav').classList.remove('hidden');$('headerSub').textContent='Sesión: '+(s.user.email||'');try{await loadCompany();await loadSubscription();await refreshAll();showView('home');await handleDeepLink()}catch(e){resetAdminView();msg('No se pudo cargar el taller: '+e.message);console.error(e)}finally{booting=false}}
 async function loadCompany(){const {data:m,error}=await db.from('memberships').select('company_id,role').eq('user_id',session.user.id).limit(1).maybeSingle();if(error)throw error;if(!m)throw new Error('Tu usuario todavía no tiene una empresa asociada. Contacta con soporte.');membership=m;const {data:c,error:ce}=await db.from('companies').select('id,name,company_code').eq('id',m.company_id).single();if(ce)throw ce;company=c;$('companyLabel').textContent=c.name;$('companyCode').textContent=c.company_code||'—'}
+async function loadSubscription(){
+ const {data,error}=await db.from('subscriptions').select('status,trial_ends_at,current_period_ends_at').eq('company_id',company.id).maybeSingle();
+ if(error)throw error;
+ subscription=data||null;
+ renderTrialStatus();
+}
+function renderTrialStatus(){
+ const bar=$('trialStatus'),warning=$('trialWarning');
+ if(!subscription||subscription.status!=='trialing'||!subscription.trial_ends_at){bar.classList.add('hidden');warning.classList.remove('visible');return}
+ const end=new Date(subscription.trial_ends_at),remaining=end.getTime()-Date.now(),days=Math.max(0,Math.ceil(remaining/86400000));
+ bar.classList.remove('hidden');
+ bar.innerHTML=remaining<=0?'Periodo de prueba finalizado':`Periodo de prueba: <strong>quedan ${days} ${days===1?'día':'días'}</strong>`;
+ if(remaining<=0){warning.textContent='Tu periodo de prueba ha terminado. Próximamente podrás contratar la suscripción para recuperar el acceso completo.';warning.classList.add('visible')}
+ else if(days<=7){warning.textContent=`Tu periodo de prueba termina en ${days} ${days===1?'día':'días'}. Prepara la contratación para no quedarte sin acceso.`;warning.classList.add('visible')}
+ else warning.classList.remove('visible');
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderTrialStatus()});
+setInterval(renderTrialStatus,60*60*1000);
 async function refreshAll(){await Promise.all([loadItems(),loadMoves()]);render()}
 async function loadItems(){const {data,error}=await db.from('items').select('id,company_id,name,sku,category,unit,stock_quantity,min_stock,description,active,qr_code,created_at').eq('company_id',company.id).eq('active',true).order('name');if(error)throw error;items=data||[]}
 async function loadMoves(){const {data,error}=await db.from('stock_movements').select('id,company_id,item_id,worker_id,actor_type,movement_type,quantity_delta,note,reference_code,created_at,performed_by_user_id').eq('company_id',company.id).order('created_at',{ascending:false}).limit(100);if(error)throw error;moves=data||[]}
